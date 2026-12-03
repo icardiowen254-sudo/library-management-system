@@ -56,6 +56,15 @@ export class BookingsService {
   async updateStatus(id: number, status: BookingStatus) {
     const booking = await this.prisma.booking.findUnique({ where: { id } });
     if (!booking) throw new NotFoundException('Booking not found.');
+    const allowed: Record<BookingStatus, BookingStatus[]> = {
+      [BookingStatus.PENDING]: [BookingStatus.APPROVED, BookingStatus.REJECTED, BookingStatus.CANCELLED],
+      [BookingStatus.APPROVED]: [BookingStatus.CANCELLED],
+      [BookingStatus.REJECTED]: [],
+      [BookingStatus.CANCELLED]: [],
+    };
+    if (booking.status !== status && !allowed[booking.status].includes(status)) {
+      throw new BadRequestException(`Cannot change a ${booking.status} booking to ${status}.`);
+    }
     return this.prisma.booking.update({ where: { id }, data: { status }, include: { space: true, user: { select: { id: true, name: true, email: true } } } });
   }
 }
