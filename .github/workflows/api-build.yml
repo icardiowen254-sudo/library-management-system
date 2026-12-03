@@ -1,4 +1,4 @@
-name: API build
+name: API build and tests
 on:
   push:
     branches: [main]
@@ -20,10 +20,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.12'
-          cache: npm
-          cache-dependency-path: api/package-lock.json
       - run: npm install
       - run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/library?schema=public
+      - run: npm test -- --runInBand
       - run: npm run build
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/library?schema=public
