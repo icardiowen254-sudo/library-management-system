@@ -47,6 +47,7 @@ CREATE TABLE "Booking" (
 
 CREATE UNIQUE INDEX "BorrowRequestItem_borrowRequestId_bookId_key" ON "BorrowRequestItem"("borrowRequestId", "bookId");
 CREATE INDEX "BorrowRequest_userId_status_idx" ON "BorrowRequest"("userId", "status");
+CREATE INDEX "BorrowRequestItem_bookId_idx" ON "BorrowRequestItem"("bookId");
 CREATE UNIQUE INDEX "Space_name_key" ON "Space"("name");
 CREATE INDEX "Booking_spaceId_startsAt_endsAt_idx" ON "Booking"("spaceId", "startsAt", "endsAt");
 CREATE INDEX "Booking_userId_status_idx" ON "Booking"("userId", "status");
