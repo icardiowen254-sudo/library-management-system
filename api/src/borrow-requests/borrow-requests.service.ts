@@ -50,8 +50,15 @@ export class BorrowRequestsService {
       const request = await tx.borrowRequest.findUnique({ where: { id }, include: { items: true } });
       if (!request) throw new NotFoundException('Borrow request not found.');
       if (request.status === status) return request;
-      if ([BorrowStatus.RETURNED, BorrowStatus.REJECTED].includes(request.status)) {
-        throw new BadRequestException('A returned or rejected request cannot be changed.');
+      const allowedTransitions: Record<BorrowStatus, BorrowStatus[]> = {
+        [BorrowStatus.REQUESTED]: [BorrowStatus.APPROVED, BorrowStatus.BORROWED, BorrowStatus.REJECTED],
+        [BorrowStatus.APPROVED]: [BorrowStatus.BORROWED, BorrowStatus.REJECTED],
+        [BorrowStatus.BORROWED]: [BorrowStatus.RETURNED],
+        [BorrowStatus.RETURNED]: [],
+        [BorrowStatus.REJECTED]: [],
+      };
+      if (!allowedTransitions[request.status].includes(status)) {
+        throw new BadRequestException(`Cannot change a ${request.status} request to ${status}.`);
       }
 
       if (status === BorrowStatus.BORROWED) {
