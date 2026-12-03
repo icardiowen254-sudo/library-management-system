@@ -32,6 +32,13 @@ export class BorrowRequestsController {
     return this.service.findAll();
   }
 
+  @Patch(':id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.LIBRARIAN)
+  updateStatusById(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateBorrowStatusDto) {
+    return this.service.updateStatus(id, dto.status);
+  }
+
   @Patch(':id/status')
   @UseGuards(RolesGuard)
   @Roles(Role.LIBRARIAN)
