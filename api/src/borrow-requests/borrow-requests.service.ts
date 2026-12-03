@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { BorrowStatus, Prisma } from '@prisma/client';
+import { BorrowStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
 import { calculateFine } from './fine-calculator';
@@ -12,17 +12,22 @@ export class BorrowRequestsService {
 
   async create(userId: number, dto: CreateBorrowRequestDto) {
     const ids = [...new Set(dto.bookIds)];
+    if (!ids.length) throw new BadRequestException('Select at least one book.');
     if (ids.length !== dto.bookIds.length) throw new BadRequestException('A book may only appear once in a request.');
-    const books = await this.prisma.book.findMany({ where: { id: { in: ids } } });
-    if (books.length !== ids.length) throw new NotFoundException('One or more selected books do not exist.');
-    const unavailable = books.filter((book) => book.availableCopies < 1);
-    if (unavailable.length) throw new BadRequestException(`Unavailable books: ${unavailable.map((book) => book.title).join(', ')}`);
-    const dueDate = dto.dueDate ? new Date(dto.dueDate) : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+
+    const dueDate = dto.dueDate ? new Date(dto.dueDate) : new Date(Date.now() + 14 * 86_400_000);
     if (Number.isNaN(dueDate.getTime()) || dueDate <= new Date()) throw new BadRequestException('Due date must be in the future.');
 
-    return this.prisma.borrowRequest.create({
-      data: { userId, dueDate, items: { create: ids.map((bookId) => ({ bookId })) } },
-      include: { user: { select: { id: true, name: true, email: true } }, items: { include: { book: true } } },
+    return this.prisma.$transaction(async (tx) => {
+      const books = await tx.book.findMany({ where: { id: { in: ids } } });
+      if (books.length !== ids.length) throw new NotFoundException('One or more selected books do not exist.');
+      const unavailable = books.filter((book) => book.availableCopies < 1);
+      if (unavailable.length) throw new BadRequestException(`Unavailable books: ${unavailable.map((book) => book.title).join(', ')}`);
+
+      return tx.borrowRequest.create({
+        data: { userId, dueDate, items: { create: ids.map((bookId) => ({ bookId })) } },
+        include: { user: { select: { id: true, name: true, email: true } }, items: { include: { book: true } } },
+      });
     });
   }
 
@@ -51,7 +56,7 @@ export class BorrowRequestsService {
 
       if (status === BorrowStatus.BORROWED) {
         if (request.status !== BorrowStatus.REQUESTED && request.status !== BorrowStatus.APPROVED) {
-          throw new BadRequestException('Only pending or approved requests can be marked as borrowed.');
+          throw new BadRequestException('Only requested or approved requests can be marked as borrowed.');
         }
         for (const item of request.items) {
           const result = await tx.book.updateMany({
@@ -76,7 +81,7 @@ export class BorrowRequestsService {
       }
 
       if (status === BorrowStatus.REJECTED && request.status !== BorrowStatus.REQUESTED && request.status !== BorrowStatus.APPROVED) {
-        throw new BadRequestException('Only pending or approved requests can be rejected.');
+        throw new BadRequestException('Only requested or approved requests can be rejected.');
       }
 
       return tx.borrowRequest.update({
