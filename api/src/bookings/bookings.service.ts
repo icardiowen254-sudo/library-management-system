@@ -27,13 +27,13 @@ export class BookingsService {
           where: {
             spaceId: dto.spaceId,
             status: { not: BookingStatus.CANCELLED },
-            startAt: { lt: endAt },
-            endAt: { gt: startAt },
+            startsAt: { lt: endAt },
+            endsAt: { gt: startAt },
           },
         });
         if (conflict) throw new ConflictException('This space is already booked for part or all of that time.');
         return tx.booking.create({
-          data: { userId, spaceId: dto.spaceId, startAt, endAt },
+          data: { userId, spaceId: dto.spaceId, startsAt: startAt, endsAt: endAt },
           include: { space: true, user: { select: { id: true, name: true, email: true } } },
         });
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
