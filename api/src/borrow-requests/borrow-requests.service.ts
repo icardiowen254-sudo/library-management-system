@@ -50,7 +50,7 @@ export class BorrowRequestsService {
       }
 
       if (status === BorrowStatus.BORROWED) {
-        if (request.status !== BorrowStatus.PENDING && request.status !== BorrowStatus.APPROVED) {
+        if (request.status !== BorrowStatus.REQUESTED && request.status !== BorrowStatus.APPROVED) {
           throw new BadRequestException('Only pending or approved requests can be marked as borrowed.');
         }
         for (const item of request.items) {
@@ -75,7 +75,7 @@ export class BorrowRequestsService {
         });
       }
 
-      if (status === BorrowStatus.REJECTED && request.status !== BorrowStatus.PENDING && request.status !== BorrowStatus.APPROVED) {
+      if (status === BorrowStatus.REJECTED && request.status !== BorrowStatus.REQUESTED && request.status !== BorrowStatus.APPROVED) {
         throw new BadRequestException('Only pending or approved requests can be rejected.');
       }
 
