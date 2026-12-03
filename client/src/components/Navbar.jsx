@@ -24,7 +24,7 @@ export default function Navbar() {
           <NavLink className="header-link" to="/">Explore</NavLink>
           <NavLink className="header-link" to="/reading-list">Reading list <span className="nav-count">{count}</span></NavLink>
           <NavLink className="header-link" to="/spaces/book">Book a space</NavLink>
-          {user?.role === 'LIBRARIAN' && <NavLink className="header-link" to="/admin">Admin</NavLink>}
+          {user?.role === 'LIBRARIAN' && <><NavLink className="header-link" to="/admin">Overview</NavLink><NavLink className="header-link" to="/admin/borrow-requests">Requests</NavLink><NavLink className="header-link" to="/admin/bookings">Bookings</NavLink></>}
           {token ? <button className="nav-button" onClick={logout}>Log out</button> : <NavLink className="header-link" to="/login">Sign in</NavLink>}
         </div>
       </nav>
