@@ -202,3 +202,5 @@ button,input,select{font:inherit}
 .admin-tabs{display:flex;gap:8px;margin:0 0 22px;border-bottom:1px solid var(--line)}
 .admin-tabs a{font-size:10px;color:#879087;padding:0 13px 11px;border-bottom:2px solid transparent}
 .admin-tabs a.active{color:var(--green);font-weight:700;border-color:var(--green)}
+
+/* Responsive librarian tools and transactional workflow UI */
