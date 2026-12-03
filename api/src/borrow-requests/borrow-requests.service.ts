@@ -51,7 +51,7 @@ export class BorrowRequestsService {
       if (!request) throw new NotFoundException('Borrow request not found.');
       if (request.status === status) return request;
       const allowedTransitions: Record<BorrowStatus, BorrowStatus[]> = {
-        [BorrowStatus.REQUESTED]: [BorrowStatus.APPROVED, BorrowStatus.BORROWED, BorrowStatus.REJECTED],
+        [BorrowStatus.PENDING]: [BorrowStatus.APPROVED, BorrowStatus.BORROWED, BorrowStatus.REJECTED],
         [BorrowStatus.APPROVED]: [BorrowStatus.BORROWED, BorrowStatus.REJECTED],
         [BorrowStatus.BORROWED]: [BorrowStatus.RETURNED],
         [BorrowStatus.RETURNED]: [],
@@ -62,8 +62,8 @@ export class BorrowRequestsService {
       }
 
       if (status === BorrowStatus.BORROWED) {
-        if (request.status !== BorrowStatus.REQUESTED && request.status !== BorrowStatus.APPROVED) {
-          throw new BadRequestException('Only requested or approved requests can be marked as borrowed.');
+        if (request.status !== BorrowStatus.PENDING && request.status !== BorrowStatus.APPROVED) {
+          throw new BadRequestException('Only pending or approved requests can be marked as borrowed.');
         }
         for (const item of request.items) {
           const result = await tx.book.updateMany({
@@ -87,8 +87,8 @@ export class BorrowRequestsService {
         });
       }
 
-      if (status === BorrowStatus.REJECTED && request.status !== BorrowStatus.REQUESTED && request.status !== BorrowStatus.APPROVED) {
-        throw new BadRequestException('Only requested or approved requests can be rejected.');
+      if (status === BorrowStatus.REJECTED && request.status !== BorrowStatus.PENDING && request.status !== BorrowStatus.APPROVED) {
+        throw new BadRequestException('Only pending or approved requests can be rejected.');
       }
 
       return tx.borrowRequest.update({
