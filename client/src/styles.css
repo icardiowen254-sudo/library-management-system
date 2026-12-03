@@ -176,3 +176,25 @@ button,input,select{font:inherit}
 .admin-action:disabled{opacity:.5;cursor:not-allowed}
 .admin-empty{padding:38px 20px;text-align:center;border:1px dashed #dfe3da;background:#fff;color:#899087;font-size:12px}
 @media(max-width:600px){.admin-record-main{flex-direction:column}.admin-record-meta{text-align:left}.admin-tabs button{padding:12px 8px;font-size:10px}}
+
+/* Librarian dashboard */
+.admin-page{padding-top:48px;padding-bottom:90px;min-height:65vh}
+.admin-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:28px}
+.admin-heading h1{font-family:'Playfair Display',serif;font-size:clamp(36px,5vw,52px);font-weight:500;letter-spacing:-1.5px;color:#24372d;margin:0}
+.admin-heading h1 span{color:#829782}
+.admin-heading p:not(.eyebrow){font-size:12px;color:#899087;margin:10px 0 0}
+.admin-muted{font-size:12px;color:#899087;padding:28px 0}
+.admin-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);background:white}
+.admin-table{width:100%;border-collapse:collapse;text-align:left;font-size:11px;min-width:850px}
+.admin-table th{background:#f3f5f0;color:#718071;text-transform:uppercase;letter-spacing:1px;font-size:8px;padding:14px 13px;white-space:nowrap}
+.admin-table td{padding:14px 13px;border-top:1px solid #eceee8;color:#58645a;vertical-align:middle;line-height:1.5}
+.admin-table td strong,.admin-table td small{display:block}
+.admin-table td strong{color:#34463a;font-size:11px}
+.admin-table td small{font-size:9px;color:#9a9f97;margin-top:3px}
+.admin-action{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.admin-action select{max-width:145px;border:1px solid #e2e7df;background:#fff;border-radius:3px;padding:6px 8px;color:#526354;font-size:10px}
+.status-pill{display:inline-flex;padding:4px 7px;border-radius:20px;background:#eef1eb;color:#657565;font-size:8px;font-weight:700;letter-spacing:.4px}
+.status-borrowed,.status-approved{background:#eaf3e9;color:#4b7953}
+.status-returned,.status-rejected,.status-cancelled{background:#f5eeeb;color:#976a5f}
+.status-pending,.status-requested{background:#f4f0e5;color:#8d7848}
+@media(max-width:620px){.admin-page{padding-top:35px}.admin-heading{align-items:flex-start}.admin-heading h1{font-size:37px}.admin-heading .text-button{margin-top:8px}}
