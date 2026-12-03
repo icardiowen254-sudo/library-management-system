@@ -5,6 +5,8 @@ export default function Navbar() {
   const { count } = useReadingList();
   const navigate = useNavigate();
   const token = localStorage.getItem('openshelf_token');
+  let currentUser = null;
+  try { currentUser = JSON.parse(localStorage.getItem('openshelf_user') || 'null'); } catch { currentUser = null; }
   let user = null;
   try { user = JSON.parse(localStorage.getItem('openshelf_user') || 'null'); } catch { user = null; }
 
