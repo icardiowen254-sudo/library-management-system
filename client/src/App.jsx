@@ -9,7 +9,8 @@ import BorrowRequestPage from './pages/BorrowRequestPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
-import AdminDashboard from './pages/AdminDashboard.jsx';
+import AdminBorrowRequestsPage from './pages/AdminBorrowRequestsPage.jsx';
+import AdminBookingsPage from './pages/AdminBookingsPage.jsx';
 
 export default function App() {
   return (
@@ -25,14 +26,12 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/borrow" element={<ProtectedRoute><BorrowRequestPage /></ProtectedRoute>} />
             <Route path="/spaces/book" element={<ProtectedRoute><SpaceBookingPage /></ProtectedRoute>} />
-            <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/admin/borrow-requests" element={<ProtectedRoute requiredRole="LIBRARIAN"><AdminBorrowRequestsPage /></ProtectedRoute>} />
+            <Route path="/admin/bookings" element={<ProtectedRoute requiredRole="LIBRARIAN"><AdminBookingsPage /></ProtectedRoute>} />
             <Route path="*" element={<div className="page-container detail-page"><h1>Page not found</h1><Link className="back-link" to="/">Return to the collection</Link></div>} />
           </Routes>
         </main>
-        <footer className="site-footer">
-          <span className="footer-brand">openshelf.</span>
-          <span>A little more knowledge, one page at a time.</span>
-        </footer>
+        <footer className="site-footer"><span className="footer-brand">openshelf.</span><span>A little more knowledge, one page at a time.</span></footer>
       </div>
     </ReadingListProvider>
   );
