@@ -198,3 +198,7 @@ button,input,select{font:inherit}
 .status-returned,.status-rejected,.status-cancelled{background:#f5eeeb;color:#976a5f}
 .status-pending,.status-requested{background:#f4f0e5;color:#8d7848}
 @media(max-width:620px){.admin-page{padding-top:35px}.admin-heading{align-items:flex-start}.admin-heading h1{font-size:37px}.admin-heading .text-button{margin-top:8px}}
+
+.admin-tabs{display:flex;gap:8px;margin:0 0 22px;border-bottom:1px solid var(--line)}
+.admin-tabs a{font-size:10px;color:#879087;padding:0 13px 11px;border-bottom:2px solid transparent}
+.admin-tabs a.active{color:var(--green);font-weight:700;border-color:var(--green)}
