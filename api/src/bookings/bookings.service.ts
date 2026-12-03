@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { BookingStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
@@ -14,26 +14,26 @@ export class BookingsService {
   async create(userId: number, dto: CreateBookingDto) {
     const space = await this.prisma.space.findFirst({ where: { id: dto.spaceId, isActive: true } });
     if (!space) throw new NotFoundException('Selected library space does not exist or is inactive.');
-    const startAt = new Date(`${dto.date}T${dto.startTime}:00`);
-    const endAt = new Date(`${dto.date}T${dto.endTime}:00`);
-    if (!Number.isFinite(startAt.getTime()) || !Number.isFinite(endAt.getTime()) || endAt <= startAt) {
+    const startsAt = new Date(`${dto.date}T${dto.startTime}:00`);
+    const endsAt = new Date(`${dto.date}T${dto.endTime}:00`);
+    if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) || endsAt <= startsAt) {
       throw new BadRequestException('Booking end time must be later than start time.');
     }
-    if (startAt <= new Date()) throw new BadRequestException('Bookings must start in the future.');
+    if (startsAt <= new Date()) throw new BadRequestException('Bookings must start in the future.');
 
     try {
       return await this.prisma.$transaction(async (tx) => {
         const conflict = await tx.booking.findFirst({
           where: {
             spaceId: dto.spaceId,
-            status: { not: BookingStatus.CANCELLED },
-            startsAt: { lt: endAt },
-            endsAt: { gt: startAt },
+            status: { notIn: [BookingStatus.CANCELLED, BookingStatus.REJECTED] },
+            startsAt: { lt: endsAt },
+            endsAt: { gt: startsAt },
           },
         });
         if (conflict) throw new ConflictException('This space is already booked for part or all of that time.');
         return tx.booking.create({
-          data: { userId, spaceId: dto.spaceId, startsAt: startAt, endsAt: endAt },
+          data: { userId, spaceId: dto.spaceId, startsAt, endsAt },
           include: { space: true, user: { select: { id: true, name: true, email: true } } },
         });
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
@@ -48,7 +48,7 @@ export class BookingsService {
 
   listAll() {
     return this.prisma.booking.findMany({
-      orderBy: { startAt: 'desc' },
+      orderBy: { startsAt: 'asc' },
       include: { space: true, user: { select: { id: true, name: true, email: true } } },
     });
   }
