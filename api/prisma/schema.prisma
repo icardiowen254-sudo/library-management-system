@@ -13,7 +13,7 @@ enum Role {
 }
 
 enum BorrowStatus {
-  REQUESTED
+  PENDING
   APPROVED
   BORROWED
   RETURNED
@@ -70,7 +70,7 @@ model BorrowRequest {
   id          Int                 @id @default(autoincrement())
   userId      Int
   user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status      BorrowStatus        @default(REQUESTED)
+  status      BorrowStatus        @default(PENDING)
   requestedAt DateTime            @default(now())
   dueDate     DateTime
   returnedAt  DateTime?
