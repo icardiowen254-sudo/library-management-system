@@ -24,7 +24,7 @@ jobs:
       - run: npx prisma generate
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/library?schema=public
-      - run: npm test -- --config jest.config.js --runInBand src/borrow-requests/fine-calculator.spec.ts
+      - run: npm test -- --config jest.config.js --runInBand
       - run: npm run build
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/library?schema=public
