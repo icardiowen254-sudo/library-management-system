@@ -5,6 +5,7 @@ module.exports = {
     '^.+\\.(t|j)s$': ['ts-jest', {
       tsconfig: {
         module: 'CommonJS',
+        moduleResolution: 'Node',
         target: 'ES2020',
         experimentalDecorators: true,
         emitDecoratorMetadata: true,
