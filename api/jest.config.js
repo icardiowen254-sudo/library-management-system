@@ -4,8 +4,8 @@ module.exports = {
   transform: {
     '^.+\\.(t|j)s$': ['ts-jest', {
       tsconfig: {
-        module: 'CommonJS',
-        moduleResolution: 'Node',
+        module: 'Node16',
+        moduleResolution: 'Node16',
         target: 'ES2020',
         experimentalDecorators: true,
         emitDecoratorMetadata: true,
