@@ -12,110 +12,6 @@ enum Role {
   LIBRARIAN
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  borrowRequests BorrowRequest[]
-  bookings Booking[]
-}
-
-model Genre {
-  id          Int      @id @default(autoincrement())
-  name        String   @unique
-  slug        String   @unique
-  description String?
-  books       Book[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-model Book {
-  id              Int      @id @default(autoincrement())
-  title           String
-  author          String
-  isbn            String   @unique
-  description     String?
-  coverImage      String?
-  totalCopies     Int      @default(1)
-  availableCopies Int      @default(1)
-  publishedAt     DateTime?
-  genreId         Int
-  genre           Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  borrowItems     BorrowRequestItem[]
-}
-
-
-enum BorrowStatus {
-  PENDING
-  APPROVED
-  BORROWED
-  RETURNED
-  REJECTED
-}
-
-enum BookingStatus {
-  PENDING
-  CONFIRMED
-  CANCELLED
-}
-
-model BorrowRequest {
-  id         Int                 @id @default(autoincrement())
-  userId     Int
-  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status     BorrowStatus        @default(PENDING)
-  dueDate    DateTime
-  returnedAt DateTime?
-  fineAmount Float               @default(0)
-  items      BorrowRequestItem[]
-  createdAt  DateTime            @default(now())
-  updatedAt  DateTime            @updatedAt
-  @@index([userId, status])
-}
-
-model BorrowRequestItem {
-  id              Int          @id @default(autoincrement())
-  borrowRequestId Int
-  borrowRequest   BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
-  bookId          Int
-  book            Book         @relation(fields: [bookId], references: [id], onDelete: Restrict)
-  @@unique([borrowRequestId, bookId])
-}
-
-model Space {
-  id          Int       @id @default(autoincrement())
-  name        String    @unique
-  description String?
-  capacity    Int       @default(1)
-  isActive    Boolean   @default(true)
-  bookings    Booking[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-}
-
-model Booking {
-  id        Int           @id @default(autoincrement())
-  userId    Int
-  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  spaceId   Int
-  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
-  startAt   DateTime
-  endAt     DateTime
-  status    BookingStatus @default(PENDING)
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
-  @@index([spaceId, startAt, endAt])
-  @@index([userId, status])
-}
-
-
 enum BorrowStatus {
   REQUESTED
   APPROVED
@@ -131,18 +27,57 @@ enum BookingStatus {
   CANCELLED
 }
 
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  password      String
+  role          Role           @default(PATRON)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  borrowRequests BorrowRequest[]
+  bookings      Booking[]
+}
+
+model Genre {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  books       Book[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Book {
+  id              Int                 @id @default(autoincrement())
+  title           String
+  author          String
+  isbn            String              @unique
+  description     String?
+  coverImage      String?
+  totalCopies     Int                 @default(1)
+  availableCopies Int                 @default(1)
+  publishedAt     DateTime?
+  genreId         Int
+  genre           Genre               @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  borrowItems     BorrowRequestItem[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+}
+
 model BorrowRequest {
-  id         Int                 @id @default(autoincrement())
-  userId     Int
-  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status     BorrowStatus        @default(REQUESTED)
-  requestedAt DateTime           @default(now())
-  dueDate    DateTime
-  returnedAt DateTime?
-  fineAmount Float               @default(0)
-  items      BorrowRequestItem[]
-  createdAt  DateTime            @default(now())
-  updatedAt  DateTime            @updatedAt
+  id          Int                 @id @default(autoincrement())
+  userId      Int
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      BorrowStatus        @default(REQUESTED)
+  requestedAt DateTime            @default(now())
+  dueDate     DateTime
+  returnedAt  DateTime?
+  fineAmount  Float               @default(0)
+  items       BorrowRequestItem[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
 
   @@index([userId, status])
 }
