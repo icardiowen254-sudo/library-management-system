@@ -149,6 +149,15 @@ const books = [
 ];
 
 async function main() {
+  const spaces = [
+    { name: 'Quiet Study Room', description: 'A quiet individual study space.', capacity: 1 },
+    { name: 'Group Study Room', description: 'A collaborative room for group work.', capacity: 6 },
+    { name: 'Computer Lab', description: 'A shared computer workspace.', capacity: 12 },
+  ];
+
+  for (const space of spaces) {
+    await prisma.space.upsert({ where: { name: space.name }, update: space, create: space });
+  }
   const genreIds = new Map<string, number>();
 
   for (const genre of genreRecords) {
