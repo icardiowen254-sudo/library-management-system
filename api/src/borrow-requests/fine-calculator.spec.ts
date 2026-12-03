@@ -11,3 +11,5 @@ describe('calculateFine', () => {
     expect(calculateFine(dueDate, new Date('2026-12-03T11:00:00.000Z'), 10)).toBe(20);
   });
 });
+
+// Covers both zero-fine and overdue-return calculations for the library policy.
